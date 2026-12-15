@@ -230,7 +230,6 @@ Inventory confidence first, because it uses data we already collect. Merchant se
 
 4.0 SUCCESS METRICS
 Metrics follow the priority order of the goals in 1.4. In the prototype, each one is computed by running the engine and two comparison rules over the same batch of sample orders, with arrival dates predicted from the rate card. In production, they would use actual delivery dates.
-- **Target:** The engine must beat Baseline A on the same orders. On the 14-order sample batch it delivers 13 of 14 on time (93%), against 36% for Baseline A and 100% for Baseline B. The production target is set after a pilot on real orders.
 
 **Comparison rules**
 - **Baseline A, current rule:** Ship from the closest FC with stock, using Ground.
@@ -240,8 +239,6 @@ Metrics follow the priority order of the goals in 1.4. In the prototype, each on
 - **Target:** The engine must beat Baseline A on the same orders. On the 14-order sample batch it delivers 13 of 14 on time (93%), against 36% for Baseline A and 100% for Baseline B. The production target is set after a pilot on real orders.
 - **Definition:** Orders arriving on or before the promised date ÷ total orders.
 
-**Example: the 2.1 order promised Nov 3.** Atlanta is out of stock and the promise is Nov 3 instead of Nov 2. A variation like this shows why both baselines are reported.
-
 ### Secondary: Cost per on-time delivery
 - **Definition:** Total shipping cost ÷ orders delivered on time.
 - **Why this metric:** A rule can look cheap per order while delivering fewer orders on time. Cost per on-time delivery counts late orders against the rule that produced them.
@@ -250,8 +247,8 @@ Metrics follow the priority order of the goals in 1.4. In the prototype, each on
   - Against B, the engine should cost less, since it picks the cheapest option that still meets the date.
 - **Promise premium (per order):** Chosen option's cost minus the cheapest option overall, including late ones. Shown to the merchant on every decision. In the 2.1 example it is $20. On the sample batch the average is $8.93 per order.
 - **Target:** At or below both baselines. On the sample batch the engine costs $17.31 per on-time delivery, against $22.00 for Baseline A and $23.57 for Baseline B. The production target is set after a pilot on real orders.
+
 **Example: the 2.1 order promised Nov 3.** Atlanta is out of stock and the promise is Nov 3 instead of Nov 2. A variation like this shows why both baselines are reported.
-The order from 2.1, with Atlanta out of stock, but promised by **Nov 3** instead of Nov 2. A variation like this shows why both baselines are reported.
 
 | Rule | Choice | Cost | Arrives | On time? | Cost per on-time delivery | Promise premium |
 |---|---|---|---|---|---|---|
@@ -260,9 +257,8 @@ The order from 2.1, with Atlanta out of stock, but promised by **Nov 3** instead
 | **Engine** | **Dallas Air** | **$20** | **Nov 3** | **Yes** | **$20** | **$10** |
 
 - The engine beats **Baseline A** on the primary metric. A is cheaper per order but misses the date, so it has no on-time delivery to divide its cost by.
-- Over a batch, these figures are totals across all orders. The prototype reports them for the 14 sample orders, and the results are in 5.5. The sample includes deliberate hard cases, so treat them as a check on the logic, not a forecast.
 - The engine beats **Baseline B** on cost. Both meet the date, but the engine picks the cheapest option that does so, saving $10.
-- Over a batch, these figures are totals across all orders, and the prototype reports them for the sample orders.
+- Over a batch, these figures are totals across all orders. The prototype reports them for the 14 sample orders, and the results are in 5.5. The sample includes deliberate hard cases, so treat them as a check on the logic, not a forecast.
 
 ### Supporting
 - **Explanation completeness:** Decisions that record the chosen option, every rejected option with a reason, and the cost of alternatives ÷ total decisions. Required: 100%.
@@ -276,7 +272,7 @@ Stop or roll back if any of these hold:
 - Any decision lacks a complete explanation.
 - Any order ships above the merchant's cost cap.
 - Average promise premium per order exceeds $15. This is a prototype placeholder. The real limit is set by Parcelwick or the merchant.
-- In production, predicted and actual on-time rates diverge by more than [x]. The prototype cannot measure this because it has no actual deliveries. Set [x] once real delivery data exists.
+- In production, predicted and actual on-time rates diverge by more than an agreed tolerance. The prototype cannot measure this because it has no actual deliveries, so the tolerance is set from pilot data.
 
 5.0 PROTOTYPE: HOW TO RUN IT
 
